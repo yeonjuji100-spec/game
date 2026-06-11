@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>지뢰찾기</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+body{background:#c0c0c0;font-family:'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+
+/* NAV */
+.nav{width:100%;background:#c0c0c0;border-bottom:1px solid #808080;padding:4px 8px;display:flex;align-items:center;justify-content:space-between}
+.nav a{font-size:13px;color:#000;text-decoration:none;padding:3px 10px;cursor:pointer}
+.nav a:hover{background:#b0b0b0}
+.nav a.active{font-weight:700;text-decoration:underline}
+.nav-right{display:flex;align-items:center;gap:4px;font-size:12px}
+.nav-right select{font-size:12px;background:#c0c0c0;border:1px solid #808080;padding:1px}
+
+/* GAME CONTAINER */
+.game-wrap{padding:10px;display:flex;justify-content:center;margin-top:4px}
+.game{background:#c0c0c0;padding:6px;border:3px solid;border-color:#fff #808080 #808080 #fff;box-shadow:inset -1px -1px 0 #000,2px 2px 5px rgba(0,0,0,.3)}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:5px 7px;margin-bottom:5px;border:2px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #404040;background:#c0c0c0;min-height:50px}
+
+/* 7-SEG DISPLAY */
+.seg{display:flex;background:#000;border:2px inset #808080;padding:2px 4px;gap:1px}
+.seg span{font-family:'Courier New',monospace;font-size:28px;font-weight:900;color:#f00;text-shadow:0 0 4px #f00;width:20px;text-align:center;line-height:1.1;display:block}
+
+/* RESET BTN */
+.reset{width:38px;height:38px;background:#c0c0c0;border:3px solid;border-color:#fff #808080 #808080 #fff;box-shadow:inset -1px -1px 0 #404040;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center}
+.reset:active{border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #404040}
+
+/* BOARD */
+.board-wrap{border:3px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #404040;display:inline-block;padding:2px}
+.board{display:grid;gap:0}
+
+/* CELL */
+.cell{width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:Arial,sans-serif;cursor:pointer;background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;line-height:1}
+.cell.open{border:1px solid #808080;border-color:#808080;cursor:default;background:#c0c0c0}
+.cell.boom{background:#f00!important;border:1px solid #808080}
+.cell:hover:not(.open){background:#cacaca}
+
+/* BOTTOM */
+.bottom{display:flex;gap:14px;padding:8px;margin-top:2px}
+.bottom button{background:none;border:none;cursor:pointer;padding:5px;color:#555;font-size:18px;display:flex;align-items:center}
+.bottom button:hover{color:#000;transform:scale(1.1)}
+.bottom button.on{background:#a0a0a0;border:2px inset #888;color:#000}
+.bottom button svg{width:19px;height:19px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:99}
+.modal{background:#c0c0c0;border:3px solid;border-color:#fff #808080 #808080 #fff;padding:18px;min-width:210px;box-shadow:3px 3px 8px rgba(0,0,0,.4)}
+.modal h3{font-size:13px;margin-bottom:12px;font-weight:700}
+.mrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;font-size:12px}
+.mrow input{width:65px;font-size:12px;border:2px inset #808080;padding:2px 3px}
+.mbtns{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+.mbtns button{font-size:12px;background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:4px 12px;cursor:pointer}
+.mbtns button:active{border-color:#808080 #fff #fff #808080}
+
+/* RESULT */
+.result-ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100;pointer-events:none}
+.result-box{background:#c0c0c0;border:3px solid;border-color:#fff #808080 #808080 #fff;box-shadow:3px 3px 10px rgba(0,0,0,.5);padding:22px 30px;text-align:center;pointer-events:all;animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.r-emoji{font-size:44px;margin-bottom:6px}
+.r-title{font-size:17px;font-weight:700;margin-bottom:6px}
+.r-time{font-size:13px;color:#333;margin-bottom:14px}
+.r-btn{font-size:12px;background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:5px 18px;cursor:pointer;font-weight:600}
+.r-btn:active{border-color:#808080 #fff #fff #808080}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div>
+    <a id="nb" onclick="setD('beginner')">초급</a>
+    <a id="nm" onclick="setD('intermediate')">중급</a>
+    <a id="ne" onclick="setD('expert')" class="active">상급</a>
+    <a id="nc" onclick="openC()">커스텀</a>
+  </div>
+  <div class="nav-right">
+    🔍 <select onchange="setZ(this.value)"><option value="100">100</option><option value="90">90</option><option value="80">80</option><option value="75">75</option><option value="60">60</option></select>
+  </div>
+</div>
+
+<div class="game-wrap">
+ <div class="game" id="gc">
+  <div class="header">
+    <div class="seg"><span id="m0">0</span><span id="m1">0</span><span id="m2">0</span></div>
+    <button class="reset" id="rb" onclick="reset()"><span id="sm">🙂</span></button>
+    <div class="seg"><span id="t0">0</span><span id="t1">0</span><span id="t2">0</span></div>
+  </div>
+  <div class="board-wrap"><div class="board" id="board"></div></div>
+ </div>
+</div>
+
+<div class="bottom">
+  <button title="공유" onclick="share()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+  <button id="hbtn" title="힌트" onclick="hint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg></button>
+  <button id="fbtn" title="깃발" onclick="toggleFlagMode()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
+  <button title="메모"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+</div>
+
+<!-- Custom Modal -->
+<div class="overlay" id="cmod" style="display:none">
+ <div class="modal">
+  <h3>커스텀 게임</h3>
+  <div class="mrow"><label>가로(열)</label><input id="cc" type="number" value="30" min="5" max="100"></div>
+  <div class="mrow"><label>세로(행)</label><input id="cr" type="number" value="16" min="5" max="50"></div>
+  <div class="mrow"><label>지뢰 수</label><input id="cm" type="number" value="99" min="1" max="999"></div>
+  <div class="mbtns"><button onclick="applyC()">확인</button><button onclick="closeC()">취소</button></div>
+ </div>
+</div>
+
+<!-- Result -->
+<div class="result-ov" id="rov" style="display:none">
+ <div class="result-box">
+  <div class="r-emoji" id="re">😊</div>
+  <div class="r-title" id="rt">승리!</div>
+  <div class="r-time" id="rtime"></div>
+  <button class="r-btn" onclick="reset()">다시 하기</button>
+ </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────
+const DIFF={beginner:{r:9,c:9,m:10},intermediate:{r:16,c:16,m:40},expert:{r:16,c:30,m:99}};
+const NCOL=['','#0000ff','#007b00','#ff0000','#00007b','#7b0000','#007b7b','#000','#7b7b7b'];
+let G={rows:16,cols:30,mines:99,mset:new Set(),rev:new Set(),flag:new Set(),quest:new Set(),
+       status:'idle',timer:null,time:0,first:true,flagMode:false,diff:'expert'};
+
+// ── Init ────────────────────────────────────────────────────
+function initGame(r,c,m){
+  clearInterval(G.timer);
+  G.rows=r; G.cols=c; G.mines=m;
+  G.mset=new Set(); G.rev=new Set(); G.flag=new Set(); G.quest=new Set();
+  G.status='idle'; G.time=0; G.first=true; G.timer=null;
+  setSeg('m',m); setSeg('t',0); setFace('🙂');
+  document.getElementById('rov').style.display='none';
+  buildBoard();
+}
+
+function buildBoard(){
+  const b=document.getElementById('board');
+  b.innerHTML='';
+  b.style.gridTemplateColumns=`repeat(${G.cols},18px)`;
+  for(let r=0;r<G.rows;r++){
+    for(let c=0;c<G.cols;c++){
+      const d=document.createElement('div');
+      d.className='cell'; d.id=`C${r}_${c}`;
+      d.dataset.r=r; d.dataset.c=c;
+      d.addEventListener('mousedown',mdDown);
+      d.addEventListener('mouseup',mdUp);
+      d.addEventListener('contextmenu',rcClick);
+      d.addEventListener('touchstart',tStart,{passive:false});
+      d.addEventListener('touchend',tEnd,{passive:false});
+      b.appendChild(d);
+    }
+  }
+}
+
+// ── Mine placement ─────────────────────────────────────────
+function placeMines(sr,sc){
+  const safe=new Set();
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    const nr=sr+dr,nc=sc+dc;
+    if(nr>=0&&nr<G.rows&&nc>=0&&nc<G.cols) safe.add(nr*G.cols+nc);
+  }
+  const pool=[];
+  for(let i=0;i<G.rows*G.cols;i++) if(!safe.has(i)) pool.push(i);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  G.mset=new Set(pool.slice(0,G.mines));
+}
+
+// ── Events ─────────────────────────────────────────────────
+let mDCell=null;
+function mdDown(e){
+  if(e.button!==0) return;
+  const r=+this.dataset.r,c=+this.dataset.c;
+  mDCell={r,c};
+  if(G.status==='lost'||G.status==='won') return;
+  const idx=r*G.cols+c;
+  if(!G.rev.has(idx)&&!G.flag.has(idx)) this.style.borderStyle='inset';
+  if(G.rev.has(idx)) nbrs(r,c).forEach(([nr,nc])=>{
+    const el=cell(nr,nc);
+    if(el&&!G.rev.has(nr*G.cols+nc)&&!G.flag.has(nr*G.cols+nc)) el.style.borderStyle='inset';
+  });
+  setFace('😮');
+}
+function mdUp(e){
+  if(!mDCell) return;
+  const r=+this.dataset.r,c=+this.dataset.c;
+  document.querySelectorAll('.cell').forEach(el=>el.style.borderStyle='');
+  if(G.status==='lost'||G.status==='won'){mDCell=null;return;}
+  if(e.button===0){
+    if(G.flagMode) cycleFlag(r,c);
+    else if(G.rev.has(r*G.cols+c)) chord(r,c);
+    else reveal(r,c);
+  }
+  setFace('🙂'); mDCell=null;
+}
+function rcClick(e){
+  e.preventDefault();
+  if(G.status==='lost'||G.status==='won') return;
+  cycleFlag(+this.dataset.r,+this.dataset.c);
+}
+
+let tCell=null,tTimer=null,tStart0=0;
+function tStart(e){
+  e.preventDefault();
+  tStart0=Date.now();
+  tCell={r:+this.dataset.r,c:+this.dataset.c};
+  tTimer=setTimeout(()=>{ cycleFlag(tCell.r,tCell.c); tCell=null; },500);
+}
+function tEnd(e){
+  e.preventDefault();
+  clearTimeout(tTimer);
+  if(!tCell) return;
+  if(Date.now()-tStart0<500&&G.status!=='lost'&&G.status!=='won'){
+    const {r,c}=tCell;
+    G.rev.has(r*G.cols+c)?chord(r,c):reveal(r,c);
+  }
+  tCell=null;
+}
+
+// ── Reveal ─────────────────────────────────────────────────
+function reveal(r,c){
+  const idx=r*G.cols+c;
+  if(G.rev.has(idx)||G.flag.has(idx)) return;
+  if(G.first){
+    G.first=false; placeMines(r,c); startTimer();
+    G.status='playing';
+  }
+  if(G.mset.has(idx)){
+    G.status='lost'; G.rev.add(idx); renderCell(r,c);
+    cell(r,c).classList.add('boom');
+    revealMines(); stopTimer(); setFace('😵');
+    showResult(false); return;
+  }
+  const q=[[r,c]];
+  while(q.length){
+    const [cr,cc]=q.shift();
+    const ci=cr*G.cols+cc;
+    if(G.rev.has(ci)||G.flag.has(ci)) continue;
+    G.rev.add(ci); renderCell(cr,cc);
+    if(adjCount(cr,cc)===0) nbrs(cr,cc).forEach(([nr,nc])=>{
+      if(!G.rev.has(nr*G.cols+nc)&&!G.flag.has(nr*G.cols+nc)) q.push([nr,nc]);
+    });
+  }
+  checkWin();
+}
+
+function chord(r,c){
+  const idx=r*G.cols+c;
+  if(!G.rev.has(idx)) return;
+  const n=adjCount(r,c); if(!n) return;
+  const fl=nbrs(r,c).filter(([nr,nc])=>G.flag.has(nr*G.cols+nc)).length;
+  if(fl===n) nbrs(r,c).forEach(([nr,nc])=>{
+    if(!G.rev.has(nr*G.cols+nc)&&!G.flag.has(nr*G.cols+nc)) reveal(nr,nc);
+  });
+}
+
+function cycleFlag(r,c){
+  const idx=r*G.cols+c;
+  if(G.rev.has(idx)) return;
+  if(G.flag.has(idx)){ G.flag.delete(idx); G.quest.add(idx); }
+  else if(G.quest.has(idx)){ G.quest.delete(idx); }
+  else { G.flag.add(idx); }
+  renderCell(r,c);
+  setSeg('m',G.mines-G.flag.size);
+}
+
+function revealMines(){
+  for(let r=0;r<G.rows;r++) for(let c=0;c<G.cols;c++){
+    const idx=r*G.cols+c;
+    if(G.mset.has(idx)&&!G.flag.has(idx)&&!G.rev.has(idx)){ G.rev.add(idx); renderCell(r,c); }
+    else if(!G.mset.has(idx)&&G.flag.has(idx)) renderCell(r,c,true);
+  }
+}
+
+function checkWin(){
+  if(G.rev.size>=G.rows*G.cols-G.mines){
+    G.status='won'; stopTimer(); setFace('😎');
+    G.mset.forEach(idx=>{ if(!G.flag.has(idx)){ G.flag.add(idx); renderCell(Math.floor(idx/G.cols),idx%G.cols); } });
+    setSeg('m',0); showResult(true);
+  }
+}
+
+// ── Render ─────────────────────────────────────────────────
+function renderCell(r,c,wrongFlag=false){
+  const idx=r*G.cols+c, el=cell(r,c);
+  if(!el) return;
+  el.className='cell'; el.innerHTML=''; el.style.color=''; el.style.fontSize=''; el.style.borderStyle='';
+  const mine=G.mset.has(idx), rev=G.rev.has(idx), flag=G.flag.has(idx), quest=G.quest.has(idx);
+  if(rev){
+    el.classList.add('open');
+    if(mine){ el.innerHTML=mineIcon(); }
+    else{ const n=adjCount(r,c); if(n>0){el.textContent=n;el.style.color=NCOL[n];el.style.fontSize='12px';} }
+  } else if(wrongFlag){
+    el.classList.add('open'); el.innerHTML=wrongIcon();
+  } else if(flag){ el.innerHTML=flagIcon(); }
+  else if(quest){ el.textContent='?'; el.style.color='#000'; el.style.fontSize='13px'; el.style.fontWeight='700'; }
+}
+
+function mineIcon(){return`<svg viewBox="0 0 16 16" width="13" height="13"><circle cx="8" cy="8" r="4.5" fill="#000"/><line x1="8" y1="1" x2="8" y2="15" stroke="#000" stroke-width="1.5"/><line x1="1" y1="8" x2="15" y2="8" stroke="#000" stroke-width="1.5"/><line x1="3" y1="3" x2="13" y2="13" stroke="#000" stroke-width="1.2"/><line x1="13" y1="3" x2="3" y2="13" stroke="#000" stroke-width="1.2"/><circle cx="6" cy="6" r="1.5" fill="#fff"/></svg>`;}
+function flagIcon(){return`<svg viewBox="0 0 16 16" width="13" height="13"><polygon points="6,2 13,5 6,8" fill="#f00"/><rect x="5" y="2" width="1.5" height="12" fill="#000"/><rect x="3" y="14" width="7" height="1.5" fill="#000"/></svg>`;}
+function wrongIcon(){return`<span style="position:relative;display:inline-flex;width:13px;height:13px">${flagIcon()}<svg viewBox="0 0 16 16" width="13" height="13" style="position:absolute;top:0;left:0"><line x1="1" y1="1" x2="15" y2="15" stroke="#f00" stroke-width="2.5"/><line x1="15" y1="1" x2="1" y2="15" stroke="#f00" stroke-width="2.5"/></svg></span>`;}
+
+// ── Helpers ────────────────────────────────────────────────
+function cell(r,c){return document.getElementById(`C${r}_${c}`);}
+function nbrs(r,c){const a=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const nr=r+dr,nc=c+dc;if(nr>=0&&nr<G.rows&&nc>=0&&nc<G.cols)a.push([nr,nc]);}return a;}
+function adjCount(r,c){return nbrs(r,c).filter(([nr,nc])=>G.mset.has(nr*G.cols+nc)).length;}
+
+// ── Display ────────────────────────────────────────────────
+function setSeg(t,v){
+  const clamped=Math.max(-99,Math.min(999,Math.floor(v)));
+  const neg=clamped<0, abs=Math.abs(clamped), s=abs.toString().padStart(3,'0');
+  const p=t==='m'?'m':'t';
+  document.getElementById(p+'0').textContent=neg?'-':s[0];
+  document.getElementById(p+'1').textContent=s[1];
+  document.getElementById(p+'2').textContent=s[2];
+}
+function setFace(e){document.getElementById('sm').textContent=e;}
+
+// ── Timer ──────────────────────────────────────────────────
+function startTimer(){G.timer=setInterval(()=>{G.time++;setSeg('t',G.time);},1000);}
+function stopTimer(){clearInterval(G.timer);G.timer=null;}
+
+// ── Result ─────────────────────────────────────────────────
+function showResult(won){
+  const ov=document.getElementById('rov');
+  document.getElementById('re').textContent=won?'😎':'😵';
+  document.getElementById('rt').textContent=won?'승리!':'지뢰 폭발!';
+  document.getElementById('rtime').textContent=`시간: ${G.time}초`;
+  ov.style.display='flex';
+}
+
+// ── Controls ───────────────────────────────────────────────
+function reset(){ document.getElementById('rov').style.display='none'; initGame(G.rows,G.cols,G.mines); }
+function setD(d){
+  G.diff=d;
+  ['nb','nm','ne','nc'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById({beginner:'nb',intermediate:'nm',expert:'ne',custom:'nc'}[d]).classList.add('active');
+  const v=DIFF[d]; initGame(v.r,v.c,v.m);
+}
+function setZ(v){ const s=v/100; document.getElementById('gc').style.transform=`scale(${s})`; document.getElementById('gc').style.transformOrigin='top center'; }
+function openC(){document.getElementById('cmod').style.display='flex';}
+function closeC(){document.getElementById('cmod').style.display='none';}
+function applyC(){
+  const r=Math.min(50,Math.max(5,+document.getElementById('cr').value||16));
+  const c=Math.min(100,Math.max(5,+document.getElementById('cc').value||30));
+  const m=Math.min(r*c-9,Math.max(1,+document.getElementById('cm').value||99));
+  closeC(); G.diff='custom';
+  ['nb','nm','ne'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('nc').classList.add('active');
+  initGame(r,c,m);
+}
+function toggleFlagMode(){ G.flagMode=!G.flagMode; document.getElementById('fbtn').classList.toggle('on',G.flagMode); }
+function hint(){
+  if(G.status!=='playing') return;
+  for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++){
+    const idx=r*G.cols+c;
+    if(!G.mset.has(idx)&&!G.rev.has(idx)&&!G.flag.has(idx)){ reveal(r,c); return; }
+  }
+}
+function share(){
+  const txt=`지뢰찾기 ${G.diff} - ${G.time}초`;
+  navigator.clipboard?navigator.clipboard.writeText(txt).then(()=>alert('복사됨!')):alert(txt);
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='F2'||e.key==='r')reset(); if(e.key==='f')toggleFlagMode(); });
+document.addEventListener('contextmenu',e=>{ if(e.target.classList.contains('cell'))e.preventDefault(); });
+
+// ── Start ──────────────────────────────────────────────────
+initGame(16,30,99);
+</script>
+</body>
+</html>

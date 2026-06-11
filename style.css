@@ -1,0 +1,536 @@
+/* =============================
+   CSS Reset & Base
+   ============================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-page: #c0c0c0;
+  --bg-header: #bdbdbd;
+  --cell-unrevealed: #c0c0c0;
+  --cell-revealed: #c0c0c0;
+  --border-light: #ffffff;
+  --border-dark: #808080;
+  --border-darker: #404040;
+  --display-bg: #000000;
+  --display-red: #ff0000;
+  --display-dim: #360000;
+
+  /* Number colors */
+  --num-1: #0000ff;
+  --num-2: #007b00;
+  --num-3: #ff0000;
+  --num-4: #00007b;
+  --num-5: #7b0000;
+  --num-6: #007b7b;
+  --num-7: #000000;
+  --num-8: #7b7b7b;
+}
+
+html, body {
+  height: 100%;
+  background: #c0c0c0;
+  font-family: 'Noto Sans KR', sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* =============================
+   Top Navigation
+   ============================= */
+.top-nav {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  background: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: #000;
+  font-size: 13px;
+  padding: 3px 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  background: #d0d0d0;
+  border-color: #808080;
+}
+
+.nav-link.active {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zoom-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px;
+  color: #333;
+}
+
+.zoom-select {
+  font-size: 13px;
+  background: #c0c0c0;
+  border: 1px solid #808080;
+  padding: 1px 3px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* =============================
+   Game Wrapper & Container
+   ============================= */
+.game-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10px;
+  flex: 1;
+}
+
+.game-container {
+  background: #c0c0c0;
+  border: 3px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-shadow:
+    inset -1px -1px 0 #000,
+    inset 1px 1px 0 #fff,
+    2px 2px 6px rgba(0,0,0,0.3);
+  padding: 6px;
+  display: inline-block;
+}
+
+/* =============================
+   Game Header
+   ============================= */
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #fff;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  min-height: 52px;
+}
+
+/* =============================
+   7-Segment Display
+   ============================= */
+.display-panel {
+  display: flex;
+  background: #000;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #000;
+  padding: 2px 3px;
+  gap: 0;
+}
+
+.digit {
+  font-family: 'Digital-7', 'Courier New', monospace;
+  font-size: 30px;
+  font-weight: bold;
+  color: #ff0000;
+  text-shadow: 0 0 6px #ff0000, 0 0 2px #ff0000;
+  width: 22px;
+  text-align: center;
+  line-height: 1;
+  letter-spacing: -2px;
+  position: relative;
+}
+
+/* Simulate digital display background segments */
+.digit::before {
+  content: '8';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #360000;
+  text-shadow: none;
+  z-index: 0;
+}
+
+.digit span, .digit {
+  position: relative;
+  z-index: 1;
+}
+
+/* =============================
+   Reset / Smiley Button
+   ============================= */
+.reset-btn {
+  background: #c0c0c0;
+  border: 3px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-shadow: inset -1px -1px 0 #404040, inset 1px 1px 0 #fff;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  padding: 0;
+  transition: border-color 0.05s;
+  border-radius: 0;
+  line-height: 1;
+}
+
+.reset-btn:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #fff;
+}
+
+.smiley {
+  font-size: 22px;
+  line-height: 1;
+  display: block;
+}
+
+/* =============================
+   Board Container
+   ============================= */
+.board-container {
+  border: 3px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #404040;
+  display: inline-block;
+  padding: 2px;
+}
+
+.board {
+  display: grid;
+  gap: 0;
+  line-height: 0;
+}
+
+/* =============================
+   Cells
+   ============================= */
+.cell {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+  cursor: pointer;
+  position: relative;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-sizing: border-box;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.cell:active {
+  border-color: #808080;
+  border-width: 1px;
+}
+
+/* Unrevealed - 3D raised look */
+.cell.unrevealed {
+  border-color: #ffffff #808080 #808080 #ffffff;
+  border-width: 2px;
+  background: #c0c0c0;
+}
+
+.cell.unrevealed:hover {
+  background: #cacaca;
+}
+
+/* Revealed - sunken look */
+.cell.revealed {
+  border-color: #808080;
+  border-width: 1px;
+  background: #c0c0c0;
+  cursor: default;
+}
+
+/* Flagged */
+.cell.flagged {
+  background: #c0c0c0;
+}
+
+/* Question mark */
+.cell.question {
+  background: #c0c0c0;
+}
+
+/* Mine exploded */
+.cell.mine-hit {
+  background: #ff0000 !important;
+  border-color: #808080;
+  border-width: 1px;
+}
+
+/* Wrong flag (when game over, wrong flags shown with X) */
+.cell.mine-wrong {
+  background: #c0c0c0;
+  border-color: #808080;
+  border-width: 1px;
+}
+
+/* Number color classes */
+.num-1 { color: var(--num-1); }
+.num-2 { color: var(--num-2); }
+.num-3 { color: var(--num-3); }
+.num-4 { color: var(--num-4); }
+.num-5 { color: var(--num-5); }
+.num-6 { color: var(--num-6); }
+.num-7 { color: var(--num-7); }
+.num-8 { color: var(--num-8); }
+
+/* Cell SVG icons */
+.cell-flag {
+  width: 11px;
+  height: 11px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =============================
+   Bottom Actions
+   ============================= */
+.bottom-actions {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  margin-top: 4px;
+}
+
+.action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s, transform 0.1s;
+}
+
+.action-btn:hover {
+  color: #000;
+  transform: scale(1.1);
+}
+
+.action-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* =============================
+   Modal
+   ============================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #c0c0c0;
+  border: 3px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-shadow: 3px 3px 8px rgba(0,0,0,0.4), inset -1px -1px 0 #404040;
+  padding: 20px;
+  min-width: 220px;
+}
+
+.modal h3 {
+  font-size: 14px;
+  margin-bottom: 14px;
+  color: #000;
+  font-weight: 700;
+}
+
+.modal-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+.modal-field label {
+  font-size: 13px;
+  color: #000;
+}
+
+.modal-field input {
+  width: 70px;
+  font-size: 13px;
+  background: #fff;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 2px 4px;
+  font-family: inherit;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.modal-actions button {
+  font-size: 12px;
+  font-family: inherit;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-shadow: inset -1px -1px 0 #404040;
+  padding: 4px 14px;
+  cursor: pointer;
+}
+
+.modal-actions button:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+
+/* =============================
+   Result Overlay
+   ============================= */
+.result-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.result-box {
+  background: #c0c0c0;
+  border: 3px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.5), inset -1px -1px 0 #404040;
+  padding: 24px 32px;
+  text-align: center;
+  pointer-events: all;
+  animation: popIn 0.2s ease-out;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.result-emoji {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.result-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #000;
+}
+
+.result-time {
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+.result-btn {
+  font-family: inherit;
+  font-size: 13px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  box-shadow: inset -1px -1px 0 #404040;
+  padding: 6px 20px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.result-btn:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+
+/* =============================
+   Flag Mode Indicator
+   ============================= */
+.action-btn.active {
+  background: #a0a0a0;
+  border: 2px inset #888;
+  color: #000;
+}
+
+/* =============================
+   Responsive / Zoom
+   ============================= */
+.game-scaler {
+  transform-origin: top center;
+  transition: transform 0.1s;
+}
+
+/* =============================
+   Mine SVG Icon Styles
+   ============================= */
+.icon-mine, .icon-flag, .icon-question {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* =============================
+   Pressing cell (mouse down on unrevealed)
+   ============================= */
+.cell.unrevealed.pressing {
+  border-color: #808080;
+  border-width: 1px;
+  background: #c0c0c0;
+}
